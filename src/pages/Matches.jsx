@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Heart, Star } from 'lucide-react';
+import { X, Heart, Star, MapPin, Sparkles } from 'lucide-react';
+import gsap from 'gsap';
 
 const PROFILES = [
   {
@@ -8,7 +9,7 @@ const PROFILES = [
     name: "Jessica Smith",
     age: 20,
     department: "Psychology, 3rd Sem",
-    bio: "Coffee addict & late night coder. Looking for study buddies!",
+    bio: "Coffee addict & late night coder. Looking for study buddies! ☕✨",
     image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
   },
   {
@@ -16,7 +17,7 @@ const PROFILES = [
     name: "Alex Chen",
     age: 21,
     department: "Engineering, 5th Sem",
-    bio: "I can fix your laptop but I can't fix my sleep schedule.",
+    bio: "I can fix your laptop but I can't fix my sleep schedule. 🛠️⚡",
     image: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
   },
   {
@@ -24,25 +25,49 @@ const PROFILES = [
     name: "Mia Johnson",
     age: 19,
     department: "Arts, 1st Sem",
-    bio: "Painting my way through college.",
+    bio: "Painting my way through college. Let's collab! 🎨🌈",
     image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
   }
 ];
 
 const Matches = () => {
   const [cards, setCards] = useState(PROFILES);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(".discovery-header", {
+        opacity: 0,
+        y: -20,
+        duration: 1,
+        ease: "power3.out"
+      });
+      
+      gsap.from(".action-btn", {
+        scale: 0,
+        opacity: 0,
+        stagger: 0.2,
+        duration: 1,
+        delay: 0.5,
+        ease: "back.out(2)"
+      });
+    }, containerRef);
+    return () => ctx.revert();
+  }, []);
 
   const removeCard = (id, action) => {
     setCards((prev) => prev.filter(card => card.id !== id));
-    // Here you would handle the swipe action (like/pass)
   };
 
   return (
-    <div className="px-4 h-[calc(100vh-200px)] flex flex-col relative items-center justify-center">
-      <div className="absolute top-0 w-full flex justify-between items-center px-4 mb-4">
-        <h2 className="text-2xl font-bold text-white">Discovery</h2>
-        <div className="px-3 py-1 bg-primary/20 text-primary rounded-full text-xs font-bold border border-primary/30">
-          10 Swipes Left
+    <div ref={containerRef} className="px-4 h-[calc(100vh-200px)] flex flex-col relative items-center justify-center overflow-hidden">
+      <div className="discovery-header absolute top-0 w-full flex justify-between items-center px-4 mb-4">
+        <div className="flex flex-col">
+          <h2 className="text-2xl font-black text-white tracking-tight">Discovery</h2>
+          <p className="text-[10px] text-neutral-500 font-black uppercase tracking-[0.2em] mt-0.5">Find your peers</p>
+        </div>
+        <div className="px-4 py-2 bg-primary/10 text-primary rounded-2xl text-[10px] font-black uppercase tracking-widest border border-primary/20 backdrop-blur-xl">
+          10 SWIPES LEFT
         </div>
       </div>
 
@@ -54,29 +79,46 @@ const Matches = () => {
             return (
               <motion.div
                 key={card.id}
-                className="absolute w-full h-full glass-card overflow-hidden shadow-2xl origin-bottom"
+                className="absolute w-full h-full glass-card overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.6)] origin-bottom cursor-grab active:cursor-grabbing"
                 style={{ zIndex: index }}
-                initial={{ scale: 0.95, opacity: 0, y: 20 }}
+                initial={{ scale: 0.9, opacity: 0, y: 40 }}
                 animate={{ 
-                  scale: isTop ? 1 : 0.95 - (cards.length - 1 - index) * 0.05,
+                  scale: isTop ? 1 : 0.92 - (cards.length - 1 - index) * 0.04,
                   opacity: 1, 
-                  y: isTop ? 0 : (cards.length - 1 - index) * -20
+                  y: isTop ? 0 : (cards.length - 1 - index) * -25,
+                  rotate: isTop ? 0 : (index % 2 === 0 ? 2 : -2)
                 }}
-                exit={{ x: -500, opacity: 0 }}
+                exit={{ x: index % 2 === 0 ? 500 : -500, opacity: 0, rotate: index % 2 === 0 ? 45 : -45 }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
                 drag={isTop ? "x" : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 onDragEnd={(e, info) => {
-                  if (info.offset.x > 100) removeCard(card.id, 'like');
-                  else if (info.offset.x < -100) removeCard(card.id, 'pass');
+                  if (info.offset.x > 120) removeCard(card.id, 'like');
+                  else if (info.offset.x < -120) removeCard(card.id, 'pass');
                 }}
               >
-                <img src={card.image} alt={card.name} className="w-full h-full object-cover" />
-                <div className="absolute bottom-0 w-full bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent p-6 pt-20">
-                  <h3 className="text-3xl font-bold text-white flex items-end gap-2">
-                    {card.name} <span className="text-xl font-normal text-slate-300">{card.age}</span>
-                  </h3>
-                  <p className="text-sm text-primary font-medium mt-1">{card.department}</p>
-                  <p className="text-slate-300 text-sm mt-3 line-clamp-2">{card.bio}</p>
+                <div className="w-full h-full relative">
+                  <img src={card.image} alt={card.name} className="w-full h-full object-cover" />
+                  
+                  {/* Glass Info Overlay */}
+                  <div className="absolute bottom-4 left-4 right-4 glass-panel p-6 rounded-[32px] border-white/20">
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <h3 className="text-3xl font-black text-white leading-none tracking-tighter">
+                          {card.name}, {card.age}
+                        </h3>
+                        <p className="text-xs font-bold text-primary mt-2 flex items-center gap-1.5 uppercase tracking-widest">
+                          <Sparkles size={12} className="fill-current" /> {card.department}
+                        </p>
+                      </div>
+                      <div className="p-3 rounded-full bg-white/10 text-white backdrop-blur-md">
+                        <MapPin size={20} />
+                      </div>
+                    </div>
+                    <p className="text-neutral-300 text-sm mt-4 font-medium leading-relaxed line-clamp-2 italic">
+                      "{card.bio}"
+                    </p>
+                  </div>
                 </div>
               </motion.div>
             );
@@ -84,28 +126,37 @@ const Matches = () => {
         </AnimatePresence>
         
         {cards.length === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 glass-card">
-            <div className="w-20 h-20 rounded-full bg-slate-800/50 flex items-center justify-center mb-4">
-              <Star size={32} className="text-primary/50" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-neutral-500 glass-card">
+            <div className="w-24 h-24 rounded-full bg-neutral-800/30 flex items-center justify-center mb-6 relative">
+              <div className="absolute inset-0 bg-primary/20 blur-3xl animate-pulse" />
+              <Star size={48} className="text-primary/50 relative z-10" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">You're all caught up!</h3>
-            <p className="text-sm text-center px-8">Come back later for more potential connections.</p>
+            <h3 className="text-2xl font-black text-white tracking-tight mb-2">Caught up!</h3>
+            <p className="text-xs font-bold text-center px-12 text-neutral-500 uppercase tracking-widest leading-loose">
+              You've seen all the students for today.
+            </p>
+            <button 
+              onClick={() => setCards(PROFILES)}
+              className="mt-8 px-8 py-3 bg-white/5 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all border border-white/5"
+            >
+              Reset Swipes
+            </button>
           </div>
         )}
       </div>
 
-      <div className="flex gap-6 mt-8">
+      <div className="flex gap-8 mt-10">
         <button 
           onClick={() => cards.length > 0 && removeCard(cards[cards.length - 1].id, 'pass')}
-          className="w-16 h-16 rounded-full glass-panel flex items-center justify-center text-red-400 hover:bg-red-500/20 hover:text-red-500 transition-all shadow-lg hover:-translate-y-1"
+          className="action-btn w-18 h-18 rounded-full glass-panel flex items-center justify-center text-red-500 hover:bg-red-500 hover:text-white transition-all shadow-[0_20px_40px_-10px_rgba(239,68,68,0.3)] border-red-500/20"
         >
-          <X size={32} />
+          <X size={36} strokeWidth={3} />
         </button>
         <button 
           onClick={() => cards.length > 0 && removeCard(cards[cards.length - 1].id, 'like')}
-          className="w-16 h-16 rounded-full glass-panel flex items-center justify-center text-green-400 hover:bg-green-500/20 hover:text-green-500 transition-all shadow-lg hover:-translate-y-1"
+          className="action-btn w-18 h-18 rounded-full glass-panel flex items-center justify-center text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-[0_20px_40px_-10px_rgba(34,197,94,0.3)] border-green-500/20"
         >
-          <Heart size={32} className="fill-current" />
+          <Heart size={36} strokeWidth={3} className="fill-current" />
         </button>
       </div>
     </div>

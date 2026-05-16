@@ -4,33 +4,69 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --primary: #ff3b3b;
+  --primary-soft: #ff5c5c;
+  --secondary: #a855f7;
+  --accent: #06b6d4;
+  --bg-dark: #000000;
+}
+
 @layer base {
   body {
-    @apply bg-slate-900 text-slate-100 font-outfit antialiased selection:bg-primary selection:text-white overflow-hidden;
-    /* Deep dark gradient background */
-    background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+    @apply bg-dark-bg text-neutral-200 font-outfit antialiased selection:bg-primary selection:text-white overflow-hidden;
+    /* Pure black background with subtle radial gradient for depth */
+    background: radial-gradient(circle at top right, #0a0a0a 0%, #000000 100%);
     min-height: 100vh;
   }
 }
 
 @layer components {
   .glass-panel {
-    @apply bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
+    @apply bg-dark-card/60 backdrop-blur-3xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)];
   }
 
   .glass-card {
-    @apply bg-slate-800/40 backdrop-blur-md border border-white/5 rounded-2xl shadow-xl transition-all duration-300;
+    @apply bg-white/[0.02] backdrop-blur-xl border border-white/5 rounded-3xl shadow-2xl transition-all duration-500 hover:bg-white/[0.04] hover:border-white/10;
   }
 
   .btn-primary {
-    @apply px-6 py-3 bg-gradient-to-r from-[#ff4b4b] to-[#ff7575] text-white rounded-full font-medium shadow-lg shadow-red-500/20 hover:shadow-red-500/40 hover:-translate-y-0.5 transition-all duration-300 active:translate-y-0;
+    @apply px-6 py-3 bg-gradient-to-r from-primary to-primary-soft text-white rounded-full font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-1 active:scale-95 transition-all duration-300;
+  }
+
+  .soft-badge {
+    @apply px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider;
   }
 
   .hide-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  .gsap-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+.page-transition-enter {
+  opacity: 0;
+  transform: scale(1.1);
+}
+.page-transition-enter-active {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 500ms, transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.page-transition-exit {
+  opacity: 1;
+  transform: scale(1);
+}
+.page-transition-exit-active {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 400ms, transform 400ms cubic-bezier(0.23, 1, 0.32, 1);
 }
